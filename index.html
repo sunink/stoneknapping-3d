@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0c">
+<title>Stoneknapping 3D · SUNLI</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f1e7;--gold:#e1bc83;--muted:#b6b5af;--line:#ffffff26;--pad:clamp(19px,4vw,65px)}
+*{box-sizing:border-box}body{margin:0;background:#0b0c0c;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+body,button{-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;min-width:44px;min-height:44px;gap:8px;border-radius:8px;padding:0 10px;transition:background .18s,color .18s}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}button:active{background:#ffffff15}button:disabled{opacity:.35;cursor:default}
+@media(hover:hover){button:hover:not(:disabled){color:var(--gold);background:#ffffff0d}}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+#app{max-width:1900px;margin:auto;height:100vh;height:100dvh;min-height:535px;display:flex;flex-direction:column;padding:env(safe-area-inset-top) var(--pad) max(env(safe-area-inset-bottom),12px)}
+header,section,nav,footer,.row,.brand,.bar{display:flex;align-items:center}header,section,footer{justify-content:space-between}
+header{min-height:clamp(67px,10vh,96px);border-bottom:1px solid var(--line);flex:none}.brand{gap:14px;font:600 19px/1.1 Georgia,serif;letter-spacing:4px}
+.brand svg{height:37px;width:37px;color:var(--gold);stroke-width:1.2px}.brand small{border-left:1px solid var(--line);padding:6px 0 6px 18px;font:11px/1.1 -apple-system,Arial,sans-serif;letter-spacing:2.4px;color:var(--muted)}
+.row{gap:12px}#lang{color:var(--muted);font:13px/1.3 system-ui}#load{border:1px solid #e7ce9f60;border-radius:23px;padding:0 19px;color:#f2d7af;font-size:13px}
+section{margin:clamp(20px,3.6vh,44px) 0 0;gap:8px}section>div{min-width:0}
+#desc,footer,.micro{font:11px/1.55 ui-monospace,"SFMono-Regular",monospace;letter-spacing:.1em;color:var(--muted)}
+#desc{color:var(--gold);display:flex;align-items:center;gap:10px;letter-spacing:.14em}
+#desc:before{content:"";height:1px;width:24px;background:currentColor}
+h1{font:400 clamp(24px,3.4vw,43px)/1.36 "Songti SC",Georgia,"Noto Serif CJK SC",serif;letter-spacing:.05em;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{gap:10px}nav button{border:1px solid var(--line);border-radius:50%}#count{font:13px/1.4 ui-monospace,monospace;color:var(--muted);white-space:nowrap;letter-spacing:.04em}
+main{position:relative;flex:1;min-height:160px;margin:0 calc(0px - var(--pad));background:radial-gradient(ellipse closest-side,#23211d74,transparent 96%)}
+main:before{content:"";position:absolute;bottom:2%;left:21%;height:5%;width:58%;background:radial-gradient(ellipse closest-side,black,transparent);opacity:.9}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas:active{cursor:grabbing}
+#hint{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;margin:6px 0 16px;letter-spacing:.04em}
+.bar{border:1px solid var(--line);align-self:center;background:#181919;gap:6px;padding:6px 10px 6px 6px;border-radius:36px;box-shadow:0 7px 24px #0004}
+.bar button{border-radius:32px}#play{background:#eed0a0;color:#21180c;padding:0 21px;min-width:116px;font-weight:500}#play:hover{background:#f6d9ab;color:#21180c}#play svg{width:16px;fill:currentColor}
+#mag{min-width:46px;text-align:center;color:#e8e5dc;font:13px/1.4 ui-monospace,monospace}.sep{width:1px;height:21px;background:var(--line);margin:0 6px}
+footer{margin-top:clamp(16px,3.8vh,44px);border-top:1px solid var(--line);padding:15px 0 3px;gap:12px;font-size:11px;letter-spacing:.05em}#info{text-align:right}
+dialog{border:1px solid #49463e;border-radius:20px;padding:24px;width:min(90vw,380px);color:var(--ink);background:#181919}dialog::backdrop{background:#000b}
+dialog h2{font-size:20px;font-weight:500;margin:0}dialog p{font-size:14px;color:#d1ccc1;line-height:1.65;margin:14px 0 23px}
+dialog div{display:flex;justify-content:flex-end;gap:12px}#choose{background:#eed0a0;color:#21180c;padding:0 16px}
+#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;padding:10px 15px;border-radius:12px;color:white;background:#282a28f7;font-size:13px;max-width:90%;width:max-content;box-shadow:0 5px 23px #0006;pointer-events:none}#toast:empty{display:none}
+@media(max-width:700px){.brand{gap:9px;font-size:17px;letter-spacing:3px}.brand svg{width:31px;height:31px}.brand small{display:none}.row{gap:5px}#load{padding:0 14px}#desc{font-size:10px;letter-spacing:.09em;gap:7px}#desc:before{width:16px}nav{gap:4px}nav button{min-width:41px;min-height:41px;padding:0}#count{font-size:11px}.bar{gap:0;padding-right:5px}.bar button{padding:0 9px}.sep{margin:0 3px}#play{min-width:94px;font-size:13px;padding:0 13px;gap:6px}#mag{min-width:42px;font-size:12px}footer{font-size:10px;letter-spacing:0}#hint{font-size:11.5px}h1{font-size:clamp(21px,6.1vw,30px)}}
+@media(max-width:365px){.bar button{padding:0 7px;min-width:41px}#play{min-width:48px}#play span{display:none}#count{display:none}footer{font-size:9px}.brand{letter-spacing:2px}}
+@media(max-height:610px) and (min-width:600px){#app{min-height:345px}header{min-height:54px}section{position:absolute;z-index:1;top:62px;left:var(--pad);display:block;max-width:28%;margin-top:5px}h1{font-size:20px}nav{margin-top:12px}#hint,footer{display:none}main{margin:0 0 0 25%}.bar{padding-block:3px}.bar button{min-height:39px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand">
+<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 18Q4 8 14 4T33 9Q40 18 34 28T15 36Q1 33 3 18Z"/><path d="M7 18Q8 10 17 7T32 15Q35 24 28 30T11 30Q6 27 7 18Z"/><path d="M11 20Q11 13 19 11T28 17Q30 24 23 28T11 20Z"/><path d="M16 21Q15 16 20 15T24 20Q23 24 20 24T16 21Z"/></svg>
+SUNLI<small>STONEKNAPPING 3D</small></div>
+<div class="row"><button id="lang">EN</button>
+<button id="load"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>导入模型</span></button></div>
+</header>
+<section>
+<div aria-live="polite"><div id="desc"></div><h1 id="title"></h1></div>
+<nav><button id="prev" aria-label="上一件"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<span id="count"></span><button id="next" aria-label="下一件"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></nav>
+</section>
+<main><canvas id="view" tabindex="0" aria-label="3D 模型" aria-describedby="hint"></canvas><div id="toast" role="status"></div></main>
+<div id="hint"></div>
+<div class="bar">
+<button id="play" aria-pressed="false"><svg viewBox="0 0 24 24"><path/></svg><span></span></button>
+<button id="minus"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="mag">100%</output>
+<button id="plus"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><i class="sep"></i>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button>
+<button id="photo"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-1 1H3q-1 0-1-1V9q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
+<footer><span>STONEKNAPPING 3D · 1.0</span><span id="info"></span></footer>
+</div>
+<dialog id="dialog"><h2></h2><p></p><div><button id="cancel"></button><button id="choose"></button></div></dialog>
+<input id="file" type="file" hidden>
+<noscript>请在支持 JavaScript 的浏览器中打开。 / Open in a browser with JavaScript enabled.</noscript>
+<script>
+/* Stoneknapping 3D 1.0 | sunink | MIT
+   Offline orthographic viewer. No remote assets or upload endpoints.
+   Main sections: parametric samples, mesh import, depth buffer, UI.
+   Sample designs have no physical scale or historical attribution. */
+'use strict';
+const PI=Math.PI, tau=2*PI, {sin,cos,sqrt,hypot,abs,pow,floor,min,max,round}=Math;
+const clamp=(x,a=0,b=1)=>min(b,max(a,x));
+const mix=(a,b,t)=>a+(b-a)*t;
+function smooth(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
+const samples=[
+ {zh:'缠丝玛瑙璧',en:'Banded agate disc',rot:[-.52,.32,-.18]},
+ {zh:'青玉石环',en:'Jade bangle',rot:[.7,.29,.28]},
+ {zh:'眼纹长珠',en:'Eye-pattern bead',rot:[-.32,-.35,-.45]}
+];
+// Three closed surfaces of revolution. Profile coordinates are radius and height.
+function profile(kind,v){
+ const t=tau*v, c=cos(t),s=sin(t);
+ if(kind===1)return [.789+.211*c,.174*s];
+ const power=(x,p)=>abs(x)<1e-12?0:Math.sign(x)*pow(abs(x),p);
+ if(kind===0)return [.623+.377*power(c,.40),.122*power(s,.57)*(1-.12*c)];
+ const y=.945*power(s,.3);
+ return [.204+.128*power(c,.34)-.054*y*y*smooth(-.6,.2,c),y];
+}
+function sampleMesh(kind){
+ const N=around,M=sections,xyz=[],normal=[],faces=[];
+ // Sample by arc length to keep the face spacing even across the flat sides.
+ const curve=[],steps=4096;let length=0;
+ for(let i=0;i<=steps;i++){
+  const a=profile(kind,i/steps);
+  if(i)length+=hypot(a[0]-curve[i-1][0],a[1]-curve[i-1][1]);
+  curve.push([a[0],a[1],length]);
+ }
+ function along(t){
+  const target=((t+1)%1)*length;
+  let i=1;while(i<steps&&curve[i][2]<target)i++;
+  const a=curve[i-1],b=curve[i],u=(target-a[2])/(b[2]-a[2]);
+  return [mix(a[0],b[0],u),mix(a[1],b[1],u)]
+ }
+ for(let j=0;j<M;j++){
+  const v=j/M,[r,h]=along(v),[r0,h0]=along(v-.004),[r1,h1]=along(v+.004);
+  const len=hypot(r1-r0,h1-h0),a=(h1-h0)/len,b=(r0-r1)/len;
+  for(let i=0;i<N;i++){
+   const t=tau*i/N,u=cos(t),w=sin(t);
+   if(kind===2){xyz.push(r*u,h,r*w);normal.push(a*u,b,a*w)}
+   else{xyz.push(r*u,r*w,h);normal.push(a*u,a*w,b)}
+   const p=j*N+i,q=j*N+(i+1)%N,k=((j+1)%M)*N;
+   faces.push(p,q,k+i,k+i,q,k+(i+1)%N);
+  }
+ }
+ return pack(xyz,normal,faces,kind)
+}
+function pack(pos,norm,faces,kind){
+ return {pos:new Float32Array(pos),norm:new Float32Array(norm),faces:new Uint32Array(faces),kind};
+}
+// Deterministic mineral colour fields baked at vertices' object-space coordinates
+// through a 2D lookup on a warped plane. The banding stays fixed to the object.
+const GR=256, randomTable=new Float32Array(GR*GR);let seed=71;
+for(let i=0;i<randomTable.length;i++){
+ seed=(Math.imul(1664525,seed)+1013904223)>>>0;randomTable[i]=seed/4294967296;
+}
+function noise(x,y){
+ const i=floor(x),j=floor(y),u=smooth(0,1,x-i),v=smooth(0,1,y-j),a=i&255,b=(i+1)&255,c=(j&255)*256,d=((j+1)&255)*256;
+ return mix(mix(randomTable[a+c],randomTable[b+c],u),mix(randomTable[a+d],randomTable[b+d],u),v);
+}
+function mineral(x,y,z,k){
+ const X=x+.46*z,Y=y-.32*z;
+ const n=noise(2.8*X+2,2.8*Y)-.5,m=noise(9*X,9*Y)-.5,f=noise(31*X,31*Y)-.5;
+ const fine=noise(X*115,Y*115)-.5,grain=noise(470*X,470*Y)-.5;
+ const rough=.082*n+.023*m+.006*f+.0016*fine+.0009*grain;
+ if(k===0){
+  const a=X+.30+.16*sin(Y*2.7)+rough,b=Y-.23+.033*sin(7*X+2)+rough;
+  const d=1.07*hypot(a*.88,b)+.054*sin(6*Y+X*4)+rough*.56;
+  const q=d*29+1.2*sin(d*9),fineLines=pow(.5+.5*cos(d*245+sin(d*124)),5);
+  const silk=smooth(.16,.85,sin(q-.48)+.3*cos(q*2.13));
+  const white=clamp(.08+.52*silk+.34*smooth(.5,.95,cos(d*11.1))+.28*fineLines+.56*pow(.5+.5*sin(q*2.61),15)+.15*n+.08*m+.04*f+.043*grain);
+  const amber=.5+.5*cos(12*d+.4)+.22*n+.12*fine;
+  return [mix(69+82*amber,255,white),mix(30+45*amber,238,white),mix(18+13*amber,199,white)]
+ }
+ if(k===1){
+  const vein=pow(.5+.5*cos(15*(X+Y+rough*4)+sin(Y*11)),12);
+  const c=clamp(.44+.57*n+.33*m+.15*f+.08*fine+.05*grain+.17*vein);
+  return [mix(15,193,c),mix(55,221,c),mix(51,180,c)]
+ }
+ const theta=Math.atan2(z,x);
+ const d=hypot(.34*sin(theta-1.57)*1.38,y+.02)+rough*.15;
+ const eye=smooth(.067,.079,d)-smooth(.125,.134,d)+smooth(.188,.2,d)-smooth(.217,.23,d);
+ const edge=abs(y+.03*sin(theta*3))-.34*abs(sin(theta-1.57));
+ const iv=clamp(eye+smooth(.31,.32,edge)-smooth(.377,.391,edge)+smooth(.69,.70,abs(y))-smooth(.766,.78,abs(y)));
+ const q=1+.24*n+.11*m+.12*f+.1*fine+.09*grain;
+ return [mix(49,233,iv)*q,mix(34,207,iv)*q,mix(29,161,iv)*q]
+}
+// Geometry-only import with bounded memory. STL normals are recomputed.
+// OBJ polygon faces use triangle fans. Positive and negative indices are accepted.
+const MAX_FACES=160000,MAX_BYTES=12*1024*1024;
+function parseMesh(buffer,ext){
+ if(buffer.byteLength>MAX_BYTES)throw Error('large');
+ const p=[],ids=[],reader=new DataView(buffer);
+ const vertex=(x,y,z)=>{
+  if(p.length>=MAX_FACES*9)throw Error('large');
+  if(![x,y,z].every(n=>Number.isFinite(n)&&abs(n)<1e35))throw Error('invalid');
+  p.push(x,y,z)
+ };
+ const obj=ext==='obj';
+ if(!obj&&ext!=='stl')throw Error('format');
+ if(!obj&&buffer.byteLength>=84&&84+reader.getUint32(80,true)*50===buffer.byteLength){
+  for(let i=84;i<buffer.byteLength;i+=50)for(let j=i+12;j<i+48;j+=12)
+   vertex(reader.getFloat32(j,true),reader.getFloat32(j+4,true),reader.getFloat32(j+8,true));
+ }else{
+  const raw=new TextDecoder().decode(buffer);
+  if(raw.includes('\0'))throw Error('invalid');
+  for(const line of raw.split(/\r\n?|\n/)){
+   if(line.length>150000)throw Error('large');
+   const s=line.split('#',1)[0].trim();if(!s)continue;
+   const parts=s.split(/\s+/),op=parts[0].toLowerCase();
+   if(op===(obj?'v':'vertex'))vertex(+parts[1],+parts[2],+parts[3]);
+   if(obj&&op==='f'){
+    const face=parts.slice(1).map(t=>{
+     const v=Number(t.split('/')[0]);
+     if(!Number.isInteger(v)||!v||v>p.length/3||v< -p.length/3)throw Error('invalid');
+     return v<0?p.length/3+v:v-1
+    });
+    for(let i=2;i<face.length;i++)ids.push(face[0],face[i-1],face[i]);
+    if(ids.length>MAX_FACES*3)throw Error('large');
+   }
+  }
+ }
+ if(!obj)for(let i=0;i<p.length/3;i++)ids.push(i);
+ if(!p.length||!ids.length||ids.length%3)throw Error('invalid');
+ let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+ for(let i=0;i<p.length;i++){let a=i%3;lo[a]=min(lo[a],p[i]);hi[a]=max(hi[a],p[i])}
+ const mid=lo.map((x,i)=>(x+hi[i])/2);let r=0;
+ for(let i=0;i<p.length;i+=3)r=max(r,hypot(p[i]-mid[0],p[i+1]-mid[1],p[i+2]-mid[2]));
+ if(!(r>0))throw Error('invalid');
+ for(let i=0;i<p.length;i++)p[i]=(p[i]-mid[i%3])/r;
+ // Keep flat normals for imported facets. Preserve sharp transitions.
+ const pos=[],norm=[],f=[];
+ for(let i=0;i<ids.length;i+=3){
+  const a=ids[i]*3,b=ids[i+1]*3,c=ids[i+2]*3;
+  const u=p[b]-p[a],v=p[b+1]-p[a+1],w=p[b+2]-p[a+2],d=p[c]-p[a],e=p[c+1]-p[a+1],g=p[c+2]-p[a+2];
+  const x=v*g-w*e,y=w*d-u*g,z=u*e-v*d,L=hypot(x,y,z);
+  if(L<1e-14)continue;
+  for(const j of [a,b,c]){pos.push(p[j],p[j+1],p[j+2]);norm.push(x/L,y/L,z/L);f.push(f.length)}
+ }
+ if(!f.length)throw Error('invalid');
+ return pack(pos,norm,f,3)
+}
+// Cache mineral colours along the actual curved surface while in motion.
+// Still frames sample the continuous field for fine banding at any zoom.
+const around=160,sections=76,sub=6,TW=around*sub,TH=sections*sub;
+function bake(mesh){
+ const P=mesh.pos,map=new Uint8ClampedArray(TW*TH*3);
+ for(let y=0;y<TH;y++){
+  const iy=floor(y/sub),v=(y%sub)/sub;
+  for(let x=0;x<TW;x++){
+   const ix=floor(x/sub),u=(x%sub)/sub,ix1=(ix+1)%around,iy1=(iy+1)%sections;
+   const a=(iy*around+ix)*3,b=(iy*around+ix1)*3,c=(iy1*around+ix)*3,d=(iy1*around+ix1)*3;
+   const get=j=>mix(mix(P[a+j],P[b+j],u),mix(P[c+j],P[d+j],u),v);
+   map.set(mineral(get(0),get(1),get(2),mesh.kind),(y*TW+x)*3);
+  }
+ }
+ mesh.atlas=map;
+}
+
+// Orthographic model matrix, yaw followed by pitch then roll.
+function matrix(y,p,r){
+ const a=cos(y),b=sin(y),c=cos(p),d=sin(p),e=cos(r),f=sin(r);
+ return [a*e-b*d*f,-c*f,b*e+a*d*f,a*f+b*d*e,c*e,b*f-a*d*e,-b*c,d,a*c]
+}
+function transform(input,m,out){
+ for(let i=0;i<input.length;i+=3){
+  let x=input[i],y=input[i+1],z=input[i+2];
+  out[i]=x*m[0]+y*m[1]+z*m[2];out[i+1]=x*m[3]+y*m[4]+z*m[5];out[i+2]=x*m[6]+y*m[7]+z*m[8]
+ }
+}
+// Draw into a reusable z-buffer. No GPU, framework or external dependencies.
+let depth,points,normals;
+function lobe(x,p){return x<.83?0:pow(x,p)}
+function render(mesh,w,h,rgba,rot,zoom,fast=false){
+ const atlas=fast&&mesh.atlas;
+ const {pos,norm,faces,kind}=mesh,mat=matrix(...rot),s=min(w,h)*.435*zoom;
+ if(!depth||depth.length!==w*h)depth=new Float32Array(w*h);
+ if(!points||points.length!==pos.length){points=new Float32Array(pos.length);normals=new Float32Array(pos.length)}
+ depth.fill(-3);rgba.fill(0);
+ transform(pos,mat,points);transform(norm,mat,normals);
+ const P=points,N=normals;
+ for(let i=0;i<P.length;i+=3){P[i]=w*.5+s*P[i];P[i+1]=h*.5-s*P[i+1]}
+ for(let j=0;j<faces.length;j+=3){
+  const a=faces[j]*3,b=faces[j+1]*3,c=faces[j+2]*3;
+  const ax=P[a],ay=P[a+1],bx=P[b],by=P[b+1],cx=P[c],cy=P[c+1];
+  const x0=max(0,Math.ceil(min(ax,bx,cx))),x1=min(w-1,floor(max(ax,bx,cx)));
+  const y0=max(0,Math.ceil(min(ay,by,cy))),y1=min(h-1,floor(max(ay,by,cy)));
+  if(x1<x0||y1<y0)continue;
+  const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+  if(abs(det)<1e-7)continue;
+  if(kind!==3 && (kind===2?det<0:det>0))continue;
+  const du=(by-cy)/det,dv=(cy-ay)/det;
+  const cell=floor(j/6),tx=cell%around,ty=floor(cell/around),second=j%6===3;
+  for(let y=y0;y<=y1;y++){
+   let u=du*(x0-cx)+(cx-bx)*(y-cy)/det,v=dv*(x0-cx)+(ax-cx)*(y-cy)/det;
+   for(let x=x0;x<=x1;x++,u+=du,v+=dv){
+    const t=1-u-v;if(u< -1e-6||v< -1e-6||t< -1e-6)continue;
+    const i=y*w+x,z=P[a+2]*u+P[b+2]*v+P[c+2]*t;
+    if(z<=depth[i])continue;
+    depth[i]=z;
+    let nx=N[a]*u+N[b]*v+N[c]*t,ny=N[a+1]*u+N[b+1]*v+N[c+1]*t,nz=N[a+2]*u+N[b+2]*v+N[c+2]*t;
+    const inv=(nz<0?-1:1)/sqrt(nx*nx+ny*ny+nz*nz+1e-18);
+    nx*=inv;ny*=inv;nz*=inv;
+    const X=(x-.5*w)/s,Y=(.5*h-y)/s;
+    const ox=X*mat[0]+Y*mat[3]+z*mat[6],oy=X*mat[1]+Y*mat[4]+z*mat[7],oz=X*mat[2]+Y*mat[5]+z*mat[8];
+    let R=193,G=183,B=164;
+    if(atlas){
+     const fx=(tx+(second?v+t:v))*sub,fy=(ty+(second?u+t:t))*sub;
+     const i0=max(0,floor(fx))%TW,j0=max(0,floor(fy))%TH,i1=(i0+1)%TW,j1=(j0+1)%TH;
+     const l=(j0*TW+i0)*3,r=(j0*TW+i1)*3,o=(j1*TW+i0)*3,q=(j1*TW+i1)*3;
+     const dx=fx-floor(fx),dy=fy-floor(fy);
+     R=mix(mix(atlas[l],atlas[r],dx),mix(atlas[o],atlas[q],dx),dy);
+     G=mix(mix(atlas[l+1],atlas[r+1],dx),mix(atlas[o+1],atlas[q+1],dx),dy);
+     B=mix(mix(atlas[l+2],atlas[r+2],dx),mix(atlas[o+2],atlas[q+2],dx),dy);
+    }else if(kind!==3){
+     const base=mineral(ox,oy,oz,kind);R=base[0];G=base[1];B=base[2]
+    }
+    const key=max(0,-.54*nx+.63*ny+.55*nz),fill=max(0,.86*nx+.21*ny+.2*nz);
+    let light=.29+.78*key+.39*fill+.085*ny;
+    if(kind!==3){
+     const wall=sqrt(ox*ox+(kind===2?oz*oz:oy*oy));
+     const hole=[.246,.578,.076][kind];
+     light*=1-.46*(1-smooth(hole,hole+.045,wall));
+    }
+    const rim=(1-nz)*(1-nz)*(1-nz)*(.5+.5*ny);
+    const gloss=kind===3?8:kind===1?44:73;
+    const spec=gloss*(lobe(-.40*nx+.54*ny+.74*nz,65)+.9*lobe(.764*nx+.42*ny+.49*nz,80))
+      +gloss*.83*lobe(.21*nx+.96*ny+.18*nz,37)+rim*79;
+    rgba[i*4]=R*light+spec;rgba[i*4+1]=G*light+spec;rgba[i*4+2]=B*light+spec*1.04;rgba[i*4+3]=255;
+   }
+  }
+ }
+}
+// UI
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
+let index=0,mesh,zoom=1,rot,auto=false,english=false,timer,frame=0,lastTime=0,bitmap;
+const language=(zh,en)=>english?en:zh;
+function message(s){
+ clearTimeout(timer);$('toast').textContent=s;timer=setTimeout(()=>$('toast').textContent='',3600)
+}
+function label(id,zh,en){
+ const b=$(id),s=language(zh,en);b.title=s;b.setAttribute('aria-label',s)
+}
+function update(){
+ const item=samples[index],tr=language;
+ document.documentElement.lang=tr('zh-CN','en');$('lang').textContent=tr('EN','中文');
+ $('title').textContent=tr(item.zh,item.en);$('title').title=$('title').textContent;
+ $('desc').textContent=index===3?tr('本地模型','LOCAL MODEL'):tr('程序生成示例','GENERATED SAMPLE');
+ $('count').textContent='0'+(index+1)+' / 0'+samples.length;
+ $('load').querySelector('span').textContent=tr('导入模型','Import');
+ $('hint').textContent=tr('拖动旋转 · 双指或滚轮缩放 · 双击复位','Drag to orbit · Pinch or scroll to zoom · Double tap to reset');
+ $('info').textContent=(mesh.faces.length/3).toLocaleString('en-US')+tr(' 个三角面',' triangles');
+ $('play').querySelector('path').setAttribute('d',auto?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 3l14 9L6 21z');
+ $('play').querySelector('span').textContent=auto?tr('暂停','Pause'):tr('自动旋转','Spin');
+ $('play').setAttribute('aria-pressed',String(auto));
+ label('play',auto?'暂停':'自动旋转',auto?'Pause':'Spin');label('prev','上一件','Previous');label('next','下一件','Next');
+ label('minus','缩小','Zoom out');label('plus','放大','Zoom in');label('reset','复位','Reset view');label('photo','保存 PNG 图片','Save PNG');
+ label('lang','切换到英文','Switch to Chinese');label('view','3D 模型，可用方向键旋转','3D model, use arrow keys to rotate');
+ $('dialog').querySelector('h2').textContent=tr('导入本地模型','Open a local model');
+ $('dialog').querySelector('p').textContent=tr('选择 OBJ 或 STL 文件，最大 12 MiB、16 万个三角面。仅显示几何形状，不读取贴图。文件留在本机。','Choose an OBJ or STL up to 12 MiB and 160,000 triangles. Geometry only, without textures. The file stays on this device.');
+ $('cancel').textContent=tr('取消','Cancel');$('choose').textContent=tr('选择文件','Choose file');
+}
+const contacts=new Map();
+let lastTap=null,quick=false,settle,rebuild;
+function setZoom(z){
+ zoom=clamp(z,.5,3.5);$('mag').textContent=round(zoom*100)+'%';
+ $('minus').disabled=zoom<=.5;$('plus').disabled=zoom>=3.5
+}
+function redraw(){
+ if(!frame)frame=requestAnimationFrame(draw)
+}
+function draw(time){
+ frame=0;
+ if(auto&&lastTime)rot[0]+=min(time-lastTime,90)*tau/18000;
+ lastTime=auto?time:0;
+ const moving=auto||quick,rect=canvas.getBoundingClientRect();
+ if(rect.width<1||rect.height<1)return;
+ const scale=min(window.devicePixelRatio||1,(moving?420:1060)/min(rect.width,rect.height),2048/max(rect.width,rect.height));
+ const w=max(1,round(rect.width*scale)),h=max(1,round(rect.height*scale));
+ if(!bitmap||w!==canvas.width||h!==canvas.height){
+  canvas.width=w;canvas.height=h;bitmap=ctx.createImageData(w,h);
+ }
+ render(mesh,w,h,bitmap.data,rot,zoom,moving);
+ ctx.putImageData(bitmap,0,0);
+ if(auto)redraw()
+}
+function spin(value){
+ auto=value;lastTime=0;update();redraw()
+}
+function interact(){
+ quick=true;clearTimeout(settle);
+ settle=setTimeout(()=>{quick=false;redraw()},140);redraw()
+}
+function reset(){
+ quick=false;setZoom(1);rot=samples[index].rot.slice();spin(false)
+}
+function show(i){
+ index=(i+samples.length)%samples.length;
+ const item=samples[index];
+ if(!item.mesh)item.mesh=sampleMesh(index);
+ mesh=item.mesh;reset();
+ clearTimeout(rebuild);
+ if(index<3&&!mesh.atlas)rebuild=setTimeout(()=>bake(item.mesh),120)
+}
+$('lang').onclick=()=>{english=!english;update()};
+$('prev').onclick=()=>show(index-1);
+$('next').onclick=()=>show(index+1);
+$('play').onclick=()=>spin(!auto);
+$('minus').onclick=()=>{setZoom(zoom/1.2);interact()};
+$('plus').onclick=()=>{setZoom(zoom*1.2);interact()};
+$('reset').onclick=reset;
+function orbit(dx,dy){
+ rot[0]+=dx;rot[1]+=dy;interact()
+}
+function distance(){
+ const [a,b]=contacts.values();return hypot(b.x-a.x,b.y-a.y)
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||contacts.size===2)return;
+ if(auto)spin(false);
+ canvas.setPointerCapture(e.pointerId);
+ const x=e.clientX,y=e.clientY;
+ if(contacts.size)for(const v of contacts.values())v.moved=true;
+ contacts.set(e.pointerId,{x,y,x0:x,y0:y,moved:contacts.size>0});
+});
+canvas.addEventListener('pointermove',e=>{
+ const a=contacts.get(e.pointerId);if(!a)return;
+ const x=e.clientX,y=e.clientY,dx=x-a.x,dy=y-a.y;
+ if(hypot(x-a.x0,y-a.y0)>5)a.moved=true;
+ const pinch=contacts.size===2,d=pinch?distance():0;
+ a.x=x;a.y=y;
+ if(pinch){if(d>2){setZoom(zoom*distance()/d);interact()}}
+ else if(a.moved)orbit(dx*.011,dy*.011)
+});
+function up(e){
+ const a=contacts.get(e.pointerId);if(!a)return;
+ contacts.delete(e.pointerId);
+ if(e.type==='pointerup'&&!a.moved){
+  const now=performance.now();
+  if(lastTap&&now-lastTap.time<340&&hypot(lastTap.x-a.x,lastTap.y-a.y)<32){reset();lastTap=null}
+  else lastTap={x:a.x,y:a.y,time:now}
+ }else lastTap=null
+}
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,up);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();setZoom(zoom*Math.exp(-.0016*e.deltaY));interact()
+},{passive:false});
+canvas.addEventListener('keydown',e=>{
+ const map={ArrowLeft:()=>orbit(-.15,0),ArrowRight:()=>orbit(.15,0),ArrowDown:()=>orbit(0,.15),ArrowUp:()=>orbit(0,-.15),
+  '+':()=>$('plus').click(),'=':()=>$('plus').click(),'-':()=>$('minus').click(),'0':reset,' ':()=>spin(!auto)};
+ if(Object.hasOwn(map,e.key)){e.preventDefault();map[e.key]()}
+});
+$('photo').onclick=()=>{
+ spin(false);
+ const out=document.createElement('canvas'),g=out.getContext('2d');
+ out.width=out.height=1200;
+ const img=g.createImageData(1200,1200);
+ render(mesh,1200,1200,img.data,rot,zoom);
+ g.putImageData(img,0,0);g.globalCompositeOperation='destination-over';
+ g.fillStyle='#090909';g.fillRect(0,0,1200,1200);
+ out.toBlob(blob=>{
+  if(!blob){message(language('未能生成图片','Could not save PNG'));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='stoneknapping-3d-'+(index+1)+'.png';document.body.append(a);
+  a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ },'image/png')
+};
+async function openModel(file){
+ if(!file)return;
+ try{
+  if(file.size>MAX_BYTES)throw Error('large');
+  const ext=file.name.split('.').pop().toLowerCase();
+  const model=parseMesh(await file.arrayBuffer(),ext);
+  samples[3]={zh:file.name,en:file.name,mesh:model,rot:[0,0,0]};
+  show(3);message(language('已在本机载入','Loaded locally'))
+ }catch(err){
+  const msg=err.message==='large'?language('模型过大，请限制在 12 MiB 和 16 万个三角面以内','Limit of 12 MiB and 160,000 triangles'):
+   language('无法读取，请选择有效的 OBJ 或 STL 模型','Please choose a valid OBJ or STL file');
+  message(msg)
+ }
+}
+$('load').onclick=()=>{spin(false);$('dialog').showModal()};
+$('cancel').onclick=()=>$('dialog').close();
+$('choose').onclick=()=>{$('dialog').close();$('file').click()};
+$('file').onchange=e=>{openModel(e.target.files[0]);e.target.value=''};
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();openModel(e.dataTransfer.files[0])});
+window.addEventListener('resize',redraw);
+if(window.ResizeObserver)new ResizeObserver(redraw).observe(canvas);
+show(0);
+</script>
+</body>
+</html>
